@@ -45,16 +45,15 @@ function resolvePoster(show){
  }
  return posterRequests.get(show.id);
 }
-function poster(show,className='',loading='lazy'){
- const div=document.createElement('div');div.className=className;
- const fallback=document.createElement('div');fallback.className='poster-fallback';
+function poster(show,className='',loading='eager'){
+ const div=document.createElement('div');div.className=className;div.style.position='relative';
+ const fallback=document.createElement('div');fallback.className='poster-fallback';fallback.style.position='absolute';fallback.style.inset='0';
  const icon=document.createElement('span');icon.textContent='✳';fallback.append(icon,document.createTextNode(show.title));div.append(fallback);
- const image=document.createElement('img');image.alt=show.title+' poster';image.decoding='async';image.loading=loading;image.style.display='none';div.append(image);
- image.addEventListener('load',()=>{fallback.remove();image.style.display='block'});
+ const image=document.createElement('img');image.alt=show.title+' poster';image.loading='eager';image.decoding='async';image.style.opacity='0';image.style.position='absolute';image.style.inset='0';image.style.width='100%';image.style.height='100%';image.style.objectFit='cover';div.append(image);
+ image.addEventListener('load',()=>{image.style.opacity='1';fallback.remove()});
  let tried=false;
- const alternate=()=>{if(tried)return;tried=true;resolvePoster(show).then(url=>{if(url)image.src=url})};
- image.addEventListener('error',alternate);
- resolvePoster(show).then(url=>{if(url){tried=true;image.src=url}else if(posters[show.id]){tried=true;image.src='https://image.tmdb.org/t/p/w342'+posters[show.id]}});
+ image.addEventListener('error',()=>{if(!tried&&posters[show.id]){tried=true;image.src='https://image.tmdb.org/t/p/w342'+posters[show.id]}});
+ resolvePoster(show).then(url=>{if(url)image.src=url;else if(posters[show.id]){tried=true;image.src='https://image.tmdb.org/t/p/w342'+posters[show.id]}});
  return div;
 }
 function showToast(message){const toast=$('#toast');toast.textContent=message;toast.classList.add('visible');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toast.classList.remove('visible'),2500)}
